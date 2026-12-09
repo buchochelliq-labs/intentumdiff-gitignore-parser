@@ -261,6 +261,37 @@ export!(GitignoreParser);
 mod tests {
     use super::*;
 
+    fn compliance_process(source: &str) -> String {
+        GitignoreParser::process(source.to_string(), "gitignore".to_string(), String::new())
+    }
+
+    fn compliance_detect(filename: &str, content: &str) -> String {
+        GitignoreParser::detect_language(filename.to_string(), content.to_string())
+    }
+
+    intentumdiff_plugin_sdk::plugin_compliance_tests! {
+        process: compliance_process,
+        detect_fn: compliance_detect,
+        detect_cases: [
+            (".gitignore", "", "gitignore"),
+            (".dockerignore", "", "gitignore"),
+            (".npmignore", "", "gitignore"),
+            (".eslintignore", "", "gitignore"),
+            (".prettierignore", "", "gitignore"),
+            (".helmignore", "", "gitignore"),
+            (".gcloudignore", "", "gitignore"),
+            ("notes.unrecognised-extension", "", ""),
+        ],
+        grammar_id: "gitignore",
+        language_ids: ["gitignore"],
+        samples: [
+            &GitignoreParser::example("gitignore".to_string()).old,
+            &GitignoreParser::example("gitignore".to_string()).new,
+        ],
+        exported_grammar_id: GitignoreParser::grammar_id,
+        exported_language_ids: GitignoreParser::language_ids,
+    }
+
     fn labels_by_type(node: &SemanticNode, node_type: &str, out: &mut Vec<String>) {
         if node.node_type == node_type {
             out.push(node.label.clone());
